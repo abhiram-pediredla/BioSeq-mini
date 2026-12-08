@@ -1,0 +1,408 @@
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Design system definition.
+ *
+ * The @theme inline block maps CSS custom properties to Tailwind utility
+ * classes (e.g. --color-primary -> bg-primary, text-primary).
+ *
+ * The :root and .dark blocks define the actual color values using oklch.
+ * All colors MUST use oklch format.
+ *
+ * To add a new semantic color:
+ * 1. Add the variable to :root (light value) and .dark (dark value)
+ * 2. Register it in @theme inline as --color-<name>: var(--<name>)
+ */
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 16px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-ring-offset-background: var(--background);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-cyan: var(--cyan);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-nuc-a: var(--nuc-a);
+  --color-nuc-t: var(--nuc-t);
+  --color-nuc-g: var(--nuc-g);
+  --color-nuc-c: var(--nuc-c);
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --shadow-panel: var(--shadow-panel);
+  --shadow-primary: var(--shadow-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+}
+
+:root {
+  --radius: 0.5rem;
+  --background: oklch(0.145 0.025 272);
+  --foreground: oklch(0.984 0.003 247.858);
+  --card: oklch(0.205 0.035 268);
+  --card-foreground: oklch(0.984 0.003 247.858);
+  --popover: oklch(0.205 0.035 268);
+  --popover-foreground: oklch(0.984 0.003 247.858);
+  --primary: oklch(0.76 0.13 174);
+  --primary-foreground: oklch(0.17 0.03 270);
+  --secondary: oklch(0.25 0.035 268);
+  --secondary-foreground: oklch(0.984 0.003 247.858);
+  --muted: oklch(0.24 0.03 268);
+  --muted-foreground: oklch(0.711 0.035 256.8);
+  --accent: oklch(0.26 0.035 190);
+  --accent-foreground: oklch(0.984 0.003 247.858);
+  --cyan: oklch(0.797 0.134 211.5);
+  --success: oklch(0.72 0.15 160);
+  --warning: oklch(0.8 0.14 80);
+  --destructive: oklch(0.64 0.21 22);
+  --destructive-foreground: oklch(0.99 0 0);
+  --border: oklch(0.31 0.04 265);
+  --input: oklch(0.31 0.04 265);
+  --ring: oklch(0.76 0.13 174);
+  --nuc-a: oklch(0.74 0.15 158);
+  --nuc-t: oklch(0.68 0.19 18);
+  --nuc-g: oklch(0.82 0.14 80);
+  --nuc-c: oklch(0.797 0.134 211.5);
+  --chart-1: oklch(0.76 0.13 174);
+  --chart-2: oklch(0.797 0.134 211.5);
+  --chart-3: oklch(0.74 0.15 158);
+  --chart-4: oklch(0.82 0.14 80);
+  --chart-5: oklch(0.68 0.19 18);
+  --sidebar: oklch(0.17 0.03 270);
+  --sidebar-foreground: oklch(0.984 0.003 247.858);
+  --sidebar-primary: oklch(0.76 0.13 174);
+  --sidebar-primary-foreground: oklch(0.17 0.03 270);
+  --sidebar-accent: oklch(0.76 0.13 174 / 10%);
+  --sidebar-accent-foreground: oklch(0.984 0.003 247.858);
+  --sidebar-border: oklch(0.27 0.035 266);
+  --sidebar-ring: oklch(0.76 0.13 174);
+  --gradient-brand: var(--primary);
+  --gradient-panel: var(--card);
+  --shadow-panel: 0 1px 2px oklch(0 0 0 / 18%);
+  --shadow-primary: 0 3px 12px -6px oklch(0.76 0.13 174 / 35%);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+  }
+}
+
+@layer base {
+  body {
+    font-family: var(--font-sans);
+    font-feature-settings: "cv11", "ss01";
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection {
+    background: oklch(0.76 0.13 174 / 30%);
+  }
+}
+
+@utility panel {
+  background: var(--gradient-panel);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-panel);
+}
+
+@utility text-brand-gradient {
+  background: var(--gradient-brand);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@utility bg-brand-gradient {
+  background: var(--gradient-brand);
+}
+
+@utility grid-bg {
+  background-image:
+    linear-gradient(oklch(1 0 0 / 1.5%) 1px, transparent 1px),
+    linear-gradient(90deg, oklch(1 0 0 / 1.5%) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+.dna-studio-panel {
+  border-color: oklch(0.797 0.134 211.5 / 20%);
+  background:
+    radial-gradient(ellipse at top right, oklch(0.72 0.16 285 / 9%), transparent 42%),
+    linear-gradient(145deg, oklch(0.19 0.04 265), oklch(0.155 0.035 280));
+  box-shadow:
+    0 14px 36px oklch(0.04 0.02 270 / 22%),
+    inset 0 1px 0 oklch(1 0 0 / 3%);
+  transition:
+    border-color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.dna-studio-panel:hover {
+  border-color: oklch(0.797 0.134 211.5 / 34%);
+  box-shadow:
+    0 18px 42px oklch(0.04 0.02 270 / 28%),
+    inset 0 1px 0 oklch(1 0 0 / 4%);
+}
+
+.dna-model-stage {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid oklch(0.797 0.134 211.5 / 14%);
+  background:
+    radial-gradient(ellipse at 50% 48%, oklch(0.797 0.134 211.5 / 9%), transparent 62%),
+    linear-gradient(155deg, oklch(0.145 0.03 270), oklch(0.12 0.035 280));
+}
+
+.dna-model-stage.dna-model-stage--scrollable {
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-color: var(--primary) oklch(0.18 0.03 270);
+  scrollbar-width: thin;
+}
+
+.dna-model-stage.dna-model-stage--scrollable::-webkit-scrollbar {
+  height: 8px;
+}
+
+.dna-model-stage.dna-model-stage--scrollable::-webkit-scrollbar-track {
+  border-radius: 999px;
+  background: oklch(0.18 0.03 270);
+}
+
+.dna-model-stage.dna-model-stage--scrollable::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: var(--primary);
+}
+
+.dna-model-stage::after {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  background-image:
+    linear-gradient(oklch(1 0 0 / 2%) 1px, transparent 1px),
+    linear-gradient(90deg, oklch(1 0 0 / 2%) 1px, transparent 1px);
+  background-size: 32px 32px;
+  content: "";
+  mask-image: radial-gradient(ellipse at center, black 0%, transparent 78%);
+  pointer-events: none;
+}
+
+.dna-live-indicator {
+  animation: dna-live-pulse 1.8s ease-in-out infinite;
+}
+
+@keyframes dna-live-pulse {
+  0%,
+  100% {
+    opacity: 0.5;
+    box-shadow: 0 0 0 0 oklch(0.797 0.134 211.5 / 22%);
+  }
+  50% {
+    opacity: 1;
+    box-shadow: 0 0 0 5px oklch(0.797 0.134 211.5 / 0%);
+  }
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@utility animate-fade-up {
+  animation: fade-up 0.4s ease-out both;
+}
+
+@keyframes analysis-enter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes analysis-progress-fill {
+  from {
+    width: 0;
+  }
+  to {
+    width: 100%;
+  }
+}
+
+@keyframes analysis-base-scan {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes analysis-live-pulse {
+  0%,
+  100% {
+    opacity: 0.5;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.analysis-report > * {
+  transform-origin: top center;
+  animation: analysis-enter 500ms ease-out both;
+}
+
+.analysis-report > *:nth-child(1) {
+  animation-delay: 40ms;
+}
+.analysis-report > *:nth-child(2) {
+  animation-delay: 90ms;
+}
+.analysis-report > *:nth-child(3) {
+  animation-delay: 140ms;
+}
+.analysis-report > *:nth-child(4) {
+  animation-delay: 190ms;
+}
+.analysis-report > *:nth-child(5) {
+  animation-delay: 240ms;
+}
+.analysis-report > *:nth-child(6) {
+  animation-delay: 290ms;
+}
+
+.analysis-loading-panel {
+  border-color: oklch(0.76 0.13 174 / 35%);
+  background: var(--card);
+  box-shadow: var(--shadow-panel);
+}
+
+.analysis-loader-mark {
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  flex: 0 0 2.75rem;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--background);
+  color: var(--cyan);
+}
+
+.analysis-live-dot {
+  width: 6px;
+  height: 6px;
+  flex: 0 0 6px;
+  border-radius: 50%;
+  background: var(--cyan);
+  animation: analysis-live-pulse 1.4s ease-in-out infinite;
+}
+
+.analysis-progress-track {
+  background: var(--muted);
+}
+
+.analysis-progress-bar {
+  width: 0;
+  background: var(--primary);
+  animation: analysis-progress-fill 5s linear forwards;
+}
+
+.analysis-base-signal {
+  display: flex;
+  gap: 0.5rem;
+  font-weight: 600;
+}
+
+.analysis-base-signal span {
+  animation: analysis-base-scan 1.2s ease-in-out infinite;
+}
+
+.analysis-base-signal span:nth-child(2) {
+  animation-delay: 150ms;
+}
+.analysis-base-signal span:nth-child(3) {
+  animation-delay: 300ms;
+}
+.analysis-base-signal span:nth-child(4) {
+  animation-delay: 450ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .analysis-report > *,
+  .analysis-live-dot,
+  .analysis-progress-bar,
+  .analysis-base-signal span {
+    animation: none !important;
+  }
+
+  .dna-live-indicator {
+    animation: none;
+  }
+
+  .dna-studio-panel {
+    transition: none;
+  }
+
+  .analysis-report > * {
+    opacity: 1;
+    transform: none;
+  }
+
+  .analysis-progress-bar {
+    width: 100%;
+  }
+}
