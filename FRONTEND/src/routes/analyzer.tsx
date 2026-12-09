@@ -7,6 +7,8 @@ import type {
   FastaSequenceAnalysis,
   Nucleotide,
 } from "@/lib/analysis-types";
+import { getAnalysisSessionHeaders } from "@/lib/analysis-session";
+import { API_BASE_URL } from "@/lib/analysis-api";
 import {
   Area,
   AreaChart,
@@ -26,8 +28,8 @@ export const Route = createFileRoute("/analyzer")({
   component: AnalyzerPage,
 });
 
-const API_URL = "http://127.0.0.1:8000/analyze";
-const FASTA_API_URL = "http://127.0.0.1:8000/analyze-fasta";
+const API_URL = `${API_BASE_URL}/analyze`;
+const FASTA_API_URL = `${API_BASE_URL}/analyze-fasta`;
 const FASTA_EXTENSIONS = [".fasta", ".fa", ".fna", ".fas"];
 const MAX_FASTA_FILE_SIZE_BYTES = 1024 * 1024;
 const BASE_INFO = [
@@ -234,7 +236,7 @@ function AnalyzerPage() {
     try {
       const response = await fetch(API_URL, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", ...getAnalysisSessionHeaders() },
         body: JSON.stringify({ sequence: clean, name: sequenceName }),
       });
       if (!response.ok) {
@@ -284,7 +286,10 @@ function AnalyzerPage() {
         `${FASTA_API_URL}?filename=${encodeURIComponent(fastaFile.name)}`,
         {
           method: "POST",
-          headers: { "Content-Type": "text/plain; charset=utf-8" },
+          headers: {
+            "Content-Type": "text/plain; charset=utf-8",
+            ...getAnalysisSessionHeaders(),
+          },
           body: fastaFile,
         },
       );

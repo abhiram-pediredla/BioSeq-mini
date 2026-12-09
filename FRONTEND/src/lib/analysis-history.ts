@@ -1,6 +1,6 @@
 import type { AnalysisResult } from "@/lib/analysis-types";
-
-const API_BASE_URL = "http://127.0.0.1:8000";
+import { getAnalysisSessionHeaders } from "@/lib/analysis-session";
+import { API_BASE_URL } from "@/lib/analysis-api";
 
 export type AnalysisStatus = "Completed" | "Processing" | "Failed";
 
@@ -26,7 +26,10 @@ async function responseError(response: Response, fallback: string): Promise<Erro
 }
 
 export async function fetchAnalysisHistory(signal?: AbortSignal): Promise<AnalysisHistoryRecord[]> {
-  const response = await fetch(`${API_BASE_URL}/history`, { signal: signal ?? null });
+  const response = await fetch(`${API_BASE_URL}/history`, {
+    headers: getAnalysisSessionHeaders(),
+    signal: signal ?? null,
+  });
   if (!response.ok) {
     throw await responseError(response, "The analysis history could not be loaded.");
   }
@@ -42,6 +45,7 @@ export async function fetchAnalysisHistoryDetail(
   signal?: AbortSignal,
 ): Promise<AnalysisHistoryDetail> {
   const response = await fetch(`${API_BASE_URL}/history/${encodeURIComponent(analysisId)}`, {
+    headers: getAnalysisSessionHeaders(),
     signal: signal ?? null,
   });
   if (!response.ok) {

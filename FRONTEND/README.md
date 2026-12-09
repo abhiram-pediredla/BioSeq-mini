@@ -1,24 +1,26 @@
-# Screenshot To Soul
+# BioSeq-Mini Frontend
 
-Implement exactly the screenshot and nothing else
+The frontend is a React, TypeScript, and TanStack Start application. Install
+Bun before starting development. It calls
+the FastAPI service at `http://127.0.0.1:8000` by default.
 
-This project was built with [Lovable](https://lovable.dev).
+## Local development
 
-## Build with Lovable
-
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/f8e085a0-5691-43e4-9c43-092802e2974a).
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
-
-## Development
-
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
-
-```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
+```powershell
+bun install --frozen-lockfile
+bun run dev -- --host 127.0.0.1 --port 8080
 ```
+
+Set `VITE_API_BASE_URL` before building to point at a deployed backend. Copy
+`.env.example` to `.env.local` for local overrides; do not commit `.env.local`.
+The variable is embedded at build time and must contain the backend URL.
+
+## Checks and production build
+
+```powershell
+bun run test
+bun run lint
+bun run build
+```
+
+The production build currently uses the Cloudflare-compatible Nitro target.

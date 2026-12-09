@@ -1,9 +1,13 @@
+import os
+import re
 from typing import Any
+from urllib.parse import urlsplit
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from .analyzer import analyze_dna
+from .firewall import ApiFirewallMiddleware, SecurityHeadersMiddleware
 from .history import (
     complete_analysis_record,
     create_analysis_record,
@@ -17,6 +21,40 @@ from .fasta import (
     validate_fasta_filename,
 )
 
+DEFAULT_CORS_ORIGINS = [
+    "http://127.0.0.1:8080",
+    "http://localhost:8080",
+    "http://127.0.0.1:8081",
+    "http://localhost:8081",
+    "http://127.0.0.1:5173",
+    "http://localhost:5173",
+]
+
+
+def _cors_origins() -> list[str]:
+    configured_origins = os.environ.get("BIOSEQ_CORS_ORIGINS")
+    if configured_origins is None:
+        return DEFAULT_CORS_ORIGINS
+    origins = [
+        origin.strip().rstrip("/")
+        for origin in configured_origins.split(",")
+        if origin.strip()
+    ]
+    if not origins or "*" in origins:
+        raise ValueError("BIOSEQ_CORS_ORIGINS must contain explicit, non-wildcard origins.")
+    for origin in origins:
+        parsed_origin = urlsplit(origin)
+        if (
+            parsed_origin.scheme not in {"http", "https"}
+            or not parsed_origin.netloc
+            or parsed_origin.path
+            or parsed_origin.query
+            or parsed_origin.fragment
+        ):
+            raise ValueError(f"Invalid origin in BIOSEQ_CORS_ORIGINS: {origin}")
+    return origins
+
+
 app = FastAPI(
     title="BioSeq Mini API",
     description="DNA Sequence Analysis Platform",
@@ -24,18 +62,21 @@ app = FastAPI(
 )
 
 app.add_middleware(
-    CORSMiddleware,
-    allow_origins=[
-        "http://127.0.0.1:8080",
-        "http://localhost:8080",
-        "http://127.0.0.1:8081",
-        "http://localhost:8081",
-        "http://127.0.0.1:5173",
-        "http://localhost:5173",
-    ],
-    allow_methods=["GET", "POST"],
-    allow_headers=["Content-Type"],
+    ApiFirewallMiddleware,
+    max_requests=60,
+    window_seconds=60,
+    max_body_bytes=MAX_FASTA_FILE_SIZE_BYTES,
 )
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=_cors_origins(),
+    allow_methods=["GET", "POST"],
+    allow_headers=["Content-Type", "X-Analysis-Session"],
+)
+
+app.add_middleware(SecurityHeadersMiddleware)
+
 
 class DNARequest(BaseModel):
     sequence: str
@@ -43,14 +84,24 @@ class DNARequest(BaseModel):
     name: str = "Pasted sequence"
 
 
+def require_analysis_session(
+    x_analysis_session: str | None = Header(default=None, alias="X-Analysis-Session"),
+) -> str:
+    if x_analysis_session is None or re.fullmatch(r"[a-f0-9]{64}", x_analysis_session) is None:
+        raise HTTPException(status_code=401, detail="A valid analysis session is required.")
+    return x_analysis_session
+
+
 @app.get("/history")
-def analysis_history():
-    return list_analysis_records()
+def analysis_history(owner_token: str = Depends(require_analysis_session)):
+    return list_analysis_records(owner_token)
 
 
 @app.get("/history/{analysis_id}")
-def analysis_history_detail(analysis_id: str):
-    record = get_analysis_record(analysis_id)
+def analysis_history_detail(
+    analysis_id: str, owner_token: str = Depends(require_analysis_session)
+):
+    record = get_analysis_record(analysis_id, owner_token)
     if record is None:
         raise HTTPException(status_code=404, detail="Analysis record not found.")
     return record
@@ -63,9 +114,11 @@ def home():
     }
 
 @app.post("/analyze")
-def analyze(request: DNARequest):
+def analyze(
+    request: DNARequest, owner_token: str = Depends(require_analysis_session)
+):
     raw_sequence = request.sequence.upper()
-    record_id = create_analysis_record(request.name, len(raw_sequence))
+    record_id = create_analysis_record(request.name, len(raw_sequence), owner_token)
     try:
         if "T" in raw_sequence and "U" in raw_sequence:
             raise ValueError("A sequence cannot contain both T and U.")
@@ -88,7 +141,11 @@ def analyze(request: DNARequest):
 
 
 @app.post("/analyze-fasta")
-async def analyze_fasta_file(request: Request, filename: str):
+async def analyze_fasta_file(
+    request: Request,
+    filename: str,
+    owner_token: str = Depends(require_analysis_session),
+):
     try:
         validate_fasta_filename(filename)
     except ValueError as error:
@@ -129,7 +186,7 @@ async def analyze_fasta_file(request: Request, filename: str):
     try:
         sequences = analyze_fasta(contents)
     except ValueError as error:
-        record_id = create_analysis_record(filename, None)
+        record_id = create_analysis_record(filename, None, owner_token)
         fail_analysis_record(record_id, str(error))
         raise HTTPException(status_code=400, detail=str(error)) from error
 
@@ -140,7 +197,7 @@ async def analyze_fasta_file(request: Request, filename: str):
         record_name = " ".join(
             part for part in (str(sequence["id"]), str(sequence["description"])) if part
         )
-        record_id = create_analysis_record(record_name, int(result["length"]))
+        record_id = create_analysis_record(record_name, int(result["length"]), owner_token)
         result["sequence_id"] = sequence["id"]
         result["sequence_description"] = sequence["description"]
         result["analysis_id"] = record_id

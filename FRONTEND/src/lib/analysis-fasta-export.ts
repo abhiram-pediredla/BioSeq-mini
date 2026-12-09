@@ -24,7 +24,9 @@ function safeFilename(value: string) {
 }
 
 function quoteCsv(value: string | number) {
-  const text = String(value);
+  const rawText = String(value);
+  const text =
+    typeof value === "string" && /^[=+\-@]/.test(value.trimStart()) ? `'${rawText}` : rawText;
   return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
 }
 

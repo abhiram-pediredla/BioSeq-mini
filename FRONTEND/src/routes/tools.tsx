@@ -20,6 +20,8 @@ import {
 } from "@/components/ui/dialog";
 import { PageHeader } from "@/components/app/AppShell";
 import type { AnalysisResult } from "@/lib/analysis-types";
+import { getAnalysisSessionHeaders } from "@/lib/analysis-session";
+import { API_BASE_URL } from "@/lib/analysis-api";
 
 export const Route = createFileRoute("/tools")({
   head: () => ({
@@ -76,7 +78,7 @@ const TOOLS = [
   },
 ];
 
-const API_URL = "http://127.0.0.1:8000/analyze";
+const API_URL = `${API_BASE_URL}/analyze`;
 type ToolAnalysis = Pick<
   AnalysisResult,
   | "length"
@@ -115,7 +117,7 @@ function Tools() {
     try {
       const response = await fetch(API_URL, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", ...getAnalysisSessionHeaders() },
         body: JSON.stringify({ sequence: normalizedSequence }),
       });
       if (!response.ok) {

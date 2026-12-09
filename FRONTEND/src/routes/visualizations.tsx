@@ -25,6 +25,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import type { AnalysisResult, Nucleotide } from "@/lib/analysis-types";
+import { getAnalysisSessionHeaders } from "@/lib/analysis-session";
+import { API_BASE_URL } from "@/lib/analysis-api";
 
 export const Route = createFileRoute("/visualizations")({
   head: () => ({
@@ -44,7 +46,7 @@ export const Route = createFileRoute("/visualizations")({
   component: Viz,
 });
 
-const API_URL = "http://127.0.0.1:8000/analyze";
+const API_URL = `${API_BASE_URL}/analyze`;
 const MAX_UPLOAD_SIZE_BYTES = 1024 * 1024;
 const WINDOW_SIZES = [50, 100, 200] as const;
 type WindowSize = (typeof WINDOW_SIZES)[number];
@@ -119,7 +121,7 @@ function Viz() {
     try {
       const response = await fetch(API_URL, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", ...getAnalysisSessionHeaders() },
         body: JSON.stringify({
           sequence: normalizedSequence,
           window_size: requestedWindowSize,

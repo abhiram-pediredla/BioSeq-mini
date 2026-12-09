@@ -81,6 +81,19 @@ describe("FASTA analysis exports", () => {
     expect(csv).toContain("GC_windows");
   });
 
+  it("neutralizes spreadsheet formulas in untrusted FASTA metadata", () => {
+    const csv = serializeFastaAnalysisCsv([
+      {
+        ...records[0],
+        id: '=HYPERLINK("https://example.invalid","click")',
+        description: " @SUM(A1:A2)",
+      },
+    ]);
+
+    expect(csv).toContain("'=HYPERLINK");
+    expect(csv).toContain("' @SUM");
+  });
+
   it("creates a combined PDF without collapsing duplicate identifiers", () => {
     const { pdf, filename } = createFastaAnalysisPdf(
       records,
