@@ -14,8 +14,10 @@ Start the API from the project root:
 .\.venv\Scripts\python.exe -m uvicorn backend.main:app --reload --reload-dir backend --host 127.0.0.1 --port 8000
 ```
 
-The frontend API base URL defaults to `http://127.0.0.1:8000` and can be set
-with `VITE_API_BASE_URL` in the frontend build environment.
+The frontend API base URL defaults to `http://127.0.0.1:8000` in local
+development. Production builds use same-origin API paths, routed to this
+service by the root `vercel.json`; set `VITE_API_BASE_URL` only when
+intentionally targeting a different API origin.
 
 FASTA files can be submitted as UTF-8 text to `POST /analyze-fasta?filename=<name>`.
 Supported extensions are `.fasta`, `.fa`, `.fna`, and `.fas`; files are limited to

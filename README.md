@@ -85,26 +85,21 @@ SQLite database.
 
 ## Online deployment
 
-Deploy the frontend and backend as separate services:
+Deploy the repository root as a Vercel project. The root `vercel.json` defines
+the `backend` FastAPI service and the `frontend` TanStack Start service. Vercel
+routes `/analyze`, `/analyze-fasta`, `/history`, and `/history/*` to the
+backend; all other paths go to the frontend. Production frontend requests use
+same-origin paths, so `VITE_API_BASE_URL` is not required. For local
+development, see `FRONTEND/.env.example` and `backend/.env.example`.
 
-1. **Frontend:** the current TanStack Start build targets a Cloudflare-compatible
-   Nitro worker. Cloudflare Workers is the shortest path with the existing
-   adapter. Other SSR hosts must support the generated Nitro target or the
-   target must be changed. Set `VITE_API_BASE_URL` to the backend's HTTPS URL
-   at build time (see `FRONTEND/.env.example`), then build with `bun run build`
-   and deploy the prebuilt worker using `bunx nitro deploy --prebuilt`.
-2. **Backend:** deploy FastAPI on a container-capable host or a managed Python
-   ASGI service. Mount a persistent volume and set
-   `BIOSEQ_HISTORY_DB_PATH` to a file on that volume; ephemeral disks lose
-   history on redeploy. Configure `BIOSEQ_CORS_ORIGINS` to the exact public
-   frontend origin and terminate TLS at the host or a trusted reverse proxy.
-   See `backend/.env.example`.
-3. **Scale and protect:** keep SQLite on one backend instance with a persistent
-   volume. For multiple instances, move history to a managed database and use
-   shared rate limiting. Add the hosting provider's WAF, request limits,
-   monitoring, backups, and retention controls. If behind a trusted proxy,
-   set `BIOSEQ_TRUSTED_PROXY_IPS` only for its actual peer IPs and configure it
-   to overwrite `X-Real-IP`.
+The backend currently stores analysis history in SQLite. Vercel function
+storage is not persistent, so history may be lost between invocations or
+deployments. Use a managed database before relying on persistent history.
+SQLite and the in-process rate limiter are intended for a single backend
+instance. Add the hosting provider's WAF, request limits, monitoring, backups,
+and retention controls. If behind a trusted proxy, set
+`BIOSEQ_TRUSTED_PROXY_IPS` only for its actual peer IPs and configure it to
+overwrite `X-Real-IP`.
 
 The browser session token isolates history between browser origins but is not
 account authentication; do not use this deployment unchanged for sensitive or
