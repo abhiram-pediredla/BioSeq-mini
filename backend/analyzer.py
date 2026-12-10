@@ -1,6 +1,9 @@
 from itertools import product
 
-from .translator import CODON_TABLE
+if __package__:
+    from .translator import CODON_TABLE
+else:
+    from translator import CODON_TABLE
 
 DNA_BASES = frozenset("ATGC")
 COMPLEMENT_BASES = str.maketrans("ATGC", "TACG")

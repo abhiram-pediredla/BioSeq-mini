@@ -6,20 +6,29 @@ from urllib.parse import urlsplit
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
-from .analyzer import analyze_dna
-from .firewall import ApiFirewallMiddleware, SecurityHeadersMiddleware
-from .history import (
-    complete_analysis_record,
-    create_analysis_record,
-    fail_analysis_record,
-    get_analysis_record,
-    list_analysis_records,
-)
-from .fasta import (
-    MAX_FASTA_FILE_SIZE_BYTES,
-    analyze_fasta,
-    validate_fasta_filename,
-)
+
+if __package__:
+    from .analyzer import analyze_dna
+    from .fasta import MAX_FASTA_FILE_SIZE_BYTES, analyze_fasta, validate_fasta_filename
+    from .firewall import ApiFirewallMiddleware, SecurityHeadersMiddleware
+    from .history import (
+        complete_analysis_record,
+        create_analysis_record,
+        fail_analysis_record,
+        get_analysis_record,
+        list_analysis_records,
+    )
+else:
+    from analyzer import analyze_dna
+    from fasta import MAX_FASTA_FILE_SIZE_BYTES, analyze_fasta, validate_fasta_filename
+    from firewall import ApiFirewallMiddleware, SecurityHeadersMiddleware
+    from history import (
+        complete_analysis_record,
+        create_analysis_record,
+        fail_analysis_record,
+        get_analysis_record,
+        list_analysis_records,
+    )
 
 DEFAULT_CORS_ORIGINS = [
     "http://127.0.0.1:8080",

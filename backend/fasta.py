@@ -1,7 +1,10 @@
 from dataclasses import dataclass
 from pathlib import PurePath
 
-from .analyzer import analyze_dna
+if __package__:
+    from .analyzer import analyze_dna
+else:
+    from analyzer import analyze_dna
 
 FASTA_EXTENSIONS = frozenset({".fasta", ".fa", ".fna", ".fas"})
 MAX_FASTA_FILE_SIZE_BYTES = 1024 * 1024
