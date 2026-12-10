@@ -92,9 +92,12 @@ backend; all other paths go to the frontend. Production frontend requests use
 same-origin paths, so `VITE_API_BASE_URL` is not required. For local
 development, see `FRONTEND/.env.example` and `backend/.env.example`.
 
-The backend currently stores analysis history in SQLite. Vercel function
-storage is not persistent, so history may be lost between invocations or
-deployments. Use a managed database before relying on persistent history.
+The backend currently stores analysis history in SQLite. On Vercel, it uses
+the function's temporary directory by default so analysis requests can write
+records, but that storage is not persistent and history may be lost between
+invocations or deployments. For durable history, use a managed database;
+`BIOSEQ_HISTORY_DB_PATH` only selects a SQLite file and does not connect to a
+managed database.
 SQLite and the in-process rate limiter are intended for a single backend
 instance. Add the hosting provider's WAF, request limits, monitoring, backups,
 and retention controls. If behind a trusted proxy, set

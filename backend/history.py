@@ -3,6 +3,7 @@ import json
 import os
 import secrets
 import sqlite3
+import tempfile
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
@@ -13,6 +14,8 @@ def _database_path() -> Path:
     configured_path = os.environ.get("BIOSEQ_HISTORY_DB_PATH")
     if configured_path:
         return Path(configured_path)
+    if os.environ.get("VERCEL") == "1":
+        return Path(tempfile.gettempdir()) / "analysis_history.sqlite3"
     return Path(__file__).with_name("analysis_history.sqlite3")
 
 

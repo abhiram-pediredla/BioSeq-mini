@@ -2,6 +2,7 @@ import os
 import sqlite3
 import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
 from backend.history import (
@@ -25,6 +26,17 @@ class AnalysisHistoryStorageTests(unittest.TestCase):
     def tearDown(self) -> None:
         self.database_override.stop()
         self.temp_dir.cleanup()
+
+    def test_vercel_can_write_history_to_a_temporary_database(self) -> None:
+        database_path = Path(self.temp_dir.name) / "analysis_history.sqlite3"
+        with patch.dict(
+            os.environ,
+            {"BIOSEQ_HISTORY_DB_PATH": "", "VERCEL": "1"},
+        ), patch("backend.history.tempfile.gettempdir", return_value=self.temp_dir.name):
+            record_id = create_analysis_record("Vercel sequence", 4, "a" * 64)
+
+        self.assertTrue(database_path.exists())
+        self.assertRegex(record_id, r"^BSQ-[a-f0-9]{48}$")
 
     def test_completed_analysis_is_listed_and_detail_keeps_actual_result(self) -> None:
         owner_token = "a" * 64
